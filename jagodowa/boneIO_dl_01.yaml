@@ -375,7 +375,9 @@ binary_sensor:
     type: data
     on_press:
       then:
-        - logger.log: "Remote CO"
+        - logger.log:
+            level: INFO
+            format: "Remote TS3_D"
         - script.execute:
             id: przedpokoj
             sn: "CO_1"
