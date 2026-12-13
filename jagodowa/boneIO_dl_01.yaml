@@ -345,6 +345,9 @@ binary_sensor:
     type: data
     on_press:
       then:
+        - logger.log:
+            level: INFO
+            format: "Remote CO_1"
         - script.execute:
             id: przedpokoj
             sn: "CO_1"
@@ -357,6 +360,9 @@ binary_sensor:
     type: data
     on_press:
       then:
+        - logger.log:
+            level: INFO
+            format: "Remote CO_2"
         - script.execute:
             id: przedpokoj
             sn: "CO_2"
