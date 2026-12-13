@@ -16,6 +16,12 @@ esphome:
       then:
         - lambda: |-
             id(led_state_hall).publish_state("OFF");
+    - priority: -100
+      then:
+        - lambda: |-
+            ESP_LOGI("blokady_czujek", "CO_1=%s CO_2=%s",
+                     id(block_co_1).state ? "ON" : "OFF",
+                     id(block_co_2).state ? "ON" : "OFF");
 
 esp32:
   board: esp32dev
@@ -132,6 +138,9 @@ script:
           }
           
           if (sn == "CO_1" || sn == "CO_2") {
+            ESP_LOGI("blokady_czujek", "CO_1=%s CO_2=%s",
+                     id(block_co_1).state ? "ON" : "OFF",
+                     id(block_co_2).state ? "ON" : "OFF");
             if ((sn == "CO_1" && id(block_co_1).state) ||
                 (sn == "CO_2" && id(block_co_2).state)) {
               ESP_LOGI("przedpokoj", "%s zablokowany", sn.c_str());
@@ -435,11 +444,27 @@ switch:
     id: block_co_1
     optimistic: true
     restore_mode: ALWAYS_OFF
+    on_turn_on:
+      - logger.log:
+          level: INFO
+          format: "Blokada CO_1: ON"
+    on_turn_off:
+      - logger.log:
+          level: INFO
+          format: "Blokada CO_1: OFF"
   - platform: template
     name: "Blokada czujki CO_2"
     id: block_co_2
     optimistic: true
     restore_mode: ALWAYS_OFF
+    on_turn_on:
+      - logger.log:
+          level: INFO
+          format: "Blokada CO_2: ON"
+    on_turn_off:
+      - logger.log:
+          level: INFO
+          format: "Blokada CO_2: OFF"
   - platform: gpio
     id: buzzer
     name: 'Buzzer'
