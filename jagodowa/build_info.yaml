@@ -1,0 +1,16 @@
+esphome:
+  on_boot:
+    - then:
+        - text_sensor.template.publish:
+            id: firmware_git_commit
+            state: "${build_git_commit}"
+        - logger.log:
+            level: INFO
+            format: "Git commit: %s"
+            args: ['"${build_git_commit}"']
+
+text_sensor:
+  - platform: template
+    name: "Git commit firmware"
+    id: firmware_git_commit
+    entity_category: diagnostic

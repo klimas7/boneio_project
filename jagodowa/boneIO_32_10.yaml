@@ -2,6 +2,7 @@ substitutions:
   name: boneio-32-l-07-39d104
   friendly_name: 'BoneIO ESP 32x10 Lights 39d104'
   serial_prefix: 'esp' #Don't change it.
+  build_git_commit: "UNVERIFIED"
 
 esphome:
   name: '${name}'
@@ -69,6 +70,7 @@ dashboard_import:
   import_full_config: true
 
 packages:
+  build_info: !include build_info.yaml
   internals_packages_boneIO_eu:
     url: https://github.com/boneIO-eu/esphome
     ref: v1.7.1
@@ -1083,12 +1085,16 @@ binary_sensor:
       inverted: true
     on_press:
       then:
-        - logger.log: "CO_1 OP -> czujnik obecnosci 1"
+        - logger.log:
+            level: INFO
+            format: "CO_1 OP -> czujnik obecnosci 1"
         - lambda: |-
             id(sensors_states)[0] = true;
     on_release:
       then:
-        - logger.log: "CO_1 OR -> czujnik obecnosci 1"
+        - logger.log:
+            level: INFO
+            format: "CO_1 OR -> czujnik obecnosci 1"
         - lambda: |-
             id(sensors_states)[0] = false;
 
@@ -1103,12 +1109,16 @@ binary_sensor:
       inverted: true
     on_press:
       then:
-        - logger.log: "CO_2 OP -> czujnik obecnosci 2"
+        - logger.log:
+            level: INFO
+            format: "CO_2 OP -> czujnik obecnosci 2"
         - lambda: |-
             id(sensors_states)[1] = true;
     on_release:
       then:
-        - logger.log: "CO_2 OR -> czujnik obecnosci 2"
+        - logger.log:
+            level: INFO
+            format: "CO_2 OR -> czujnik obecnosci 2"
         - lambda: |-
             id(sensors_states)[1] = false;
 

@@ -3,6 +3,7 @@ substitutions:
   name: boneio-dr-8ch-03-7c8500
   friendly_name: 'BoneIO Dimmer LED 7c8500'
   serial_prefix: 'dim' #Don't change it.
+  build_git_commit: "UNVERIFIED"
 
 esphome:
   name: '${name}'
@@ -22,6 +23,7 @@ external_components:
     components: [lm75]
 
 packages:
+  build_info: !include build_info.yaml
   internals_packages:
     url: https://github.com/boneIO-eu/esphome
     ref: v1.7.1

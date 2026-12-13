@@ -133,8 +133,9 @@ Wszystkie fizyczne wejścia są podłączone do **Głównego Sterownika** (`bone
 *   **Sceny:** Górny przycisk wejściowy steruje grupą LED (Wanna, Lustro, WC). Lewy przycisk przy lustrze steruje niezależnie prysznicem.
 
 ### Przedpokój (Komunikacja)
-*   **Tryb Auto:** Po wykryciu ruchu przez czujniki obecności (gdy jest ciemno) włącza taśmy LED na **15% jasności** na czas **90 sekund**.
+*   **Tryb Auto:** Po wykryciu ruchu przez niezablokowaną czujkę włącza taśmy LED na **15% jasności** na czas **90 sekund**; kolejne wykrycie przedłuża ten czas.
 *   **Tryb Ręczny:** Wciśnięcie przycisku (S10, S11, S09_D) włącza taśmy LED na **100% jasności** na 15 minut.
+*   **Blokady czujek:** Osobne przełączniki `CO_1` i `CO_2` blokują reakcję na wybraną czujkę bez zmiany uruchomionego timera. Po restarcie obie blokady są wyłączone. Stan blokad i zmiany stanów czujek są logowane na poziomie `INFO`.
 
 ### Gabinet
 *   **Główne (O10):** Sterowane przyciskiem w gabinecie (Lewa). Wyłącza się automatycznie przy dłuższym przytrzymaniu dowolnego przycisku w tym pokoju (LP/VLP).

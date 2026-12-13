@@ -3,6 +3,7 @@ substitutions:
   name: boneio-dr-8ch-03-7d86e0
   friendly_name: 'BoneIO Dimmer LED 7d86e0'
   serial_prefix: 'dim' #Don't change it.
+  build_git_commit: "UNVERIFIED"
 
 esphome:
   name: '${name}'
@@ -16,6 +17,12 @@ esphome:
       then:
         - lambda: |-
             id(led_state_hall).publish_state("OFF");
+    - priority: -100
+      then:
+        - lambda: |-
+            ESP_LOGI("blokady_czujek", "CO_1=%s CO_2=%s",
+                     id(block_co_1).state ? "ON" : "OFF",
+                     id(block_co_2).state ? "ON" : "OFF");
 
 esp32:
   board: esp32dev
@@ -27,6 +34,7 @@ external_components:
     components: [lm75]
 
 packages:
+  build_info: !include build_info.yaml
   internals_packages:
     url: https://github.com/boneIO-eu/esphome
     ref: v1.7.1
@@ -125,7 +133,15 @@ script:
             return;
           }
           
-          if (sn == "CO") {
+          if (sn == "CO_1" || sn == "CO_2") {
+            ESP_LOGI("blokady_czujek", "CO_1=%s CO_2=%s",
+                     id(block_co_1).state ? "ON" : "OFF",
+                     id(block_co_2).state ? "ON" : "OFF");
+            if ((sn == "CO_1" && id(block_co_1).state) ||
+                (sn == "CO_2" && id(block_co_2).state)) {
+              ESP_LOGI("przedpokoj", "%s zablokowany", sn.c_str());
+              return;
+            }
             if (led_state == "OFF") {
               id(turn_on_led_hall)->execute(0.15);
               id(led_state_hall).publish_state("ON_15");
@@ -320,10 +336,12 @@ binary_sensor:
     type: data
     on_press:
       then:
-        - logger.log: "CO_1 OP Czujnik obecnosci"
+        - logger.log:
+            level: INFO
+            format: "Remote CO_1"
         - script.execute:
             id: przedpokoj
-            sn: "CO"
+            sn: "CO_1"
             pt: "OP"
   - platform: packet_transport
     transport_id: transport
@@ -333,10 +351,12 @@ binary_sensor:
     type: data
     on_press:
       then:
-        - logger.log: "CO_2 OP Czujnik obecnosci"
+        - logger.log:
+            level: INFO
+            format: "Remote CO_2"
         - script.execute:
             id: przedpokoj
-            sn: "CO"
+            sn: "CO_2"
             pt: "OP"
 ######### PRZEDPOKJ #######################################
 ######### GABINET    #######################################
@@ -509,6 +529,32 @@ sensor:
           - switch.turn_off: buzzer
 
 switch:
+  - platform: template
+    name: "Blokada czujki CO_1"
+    id: block_co_1
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+    on_turn_on:
+      - logger.log:
+          level: INFO
+          format: "Blokada CO_1: ON"
+    on_turn_off:
+      - logger.log:
+          level: INFO
+          format: "Blokada CO_1: OFF"
+  - platform: template
+    name: "Blokada czujki CO_2"
+    id: block_co_2
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+    on_turn_on:
+      - logger.log:
+          level: INFO
+          format: "Blokada CO_2: ON"
+    on_turn_off:
+      - logger.log:
+          level: INFO
+          format: "Blokada CO_2: OFF"
   - platform: gpio
     id: buzzer
     name: 'Buzzer'
