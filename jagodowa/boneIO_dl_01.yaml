@@ -329,7 +329,9 @@ binary_sensor:
     type: data
     on_press:
       then:
-        - logger.log: "Remote SW"
+        - logger.log:
+            level: INFO
+            format: "Remote SW"
         - script.execute:
             id: przedpokoj
             sn: "SW"
