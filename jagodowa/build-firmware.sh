@@ -26,8 +26,9 @@ check_clean() {
 
 check_clean
 commit=$(git -C "$repo_root" rev-parse --verify HEAD)
+short_commit=$(git -C "$repo_root" rev-parse --short=7 "$commit")
 echo "Kompilowanie $config z commita $commit"
-esphome -s build_git_commit "$commit" compile "$script_dir/$config"
+esphome -s build_git_commit "$short_commit" compile "$script_dir/$config"
 if ! check_clean || [[ $(git -C "$repo_root" rev-parse --verify HEAD) != "$commit" ]]; then
   echo "Repozytorium zmienilo sie podczas kompilacji; nie uzywaj jej wyniku." >&2
   exit 1
