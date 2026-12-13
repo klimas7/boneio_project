@@ -2,6 +2,7 @@ substitutions:
   name: boneio-dr-8ch-03-30f8d8
   friendly_name: 'BoneIO Dimmer LED 30f8d8'
   serial_prefix: 'dim' #Don't change it.
+  build_git_commit: "UNVERIFIED"
 
 esphome:
   name: '${name}'
@@ -26,6 +27,7 @@ external_components:
     components: [lm75]
 
 packages:
+  build_info: !include build_info.yaml
   internals_packages:
     url: https://github.com/boneIO-eu/esphome
     ref: v1.7.1
@@ -129,7 +131,12 @@ script:
             return;
           }
           
-          if (sn == "CO") {
+          if (sn == "CO_1" || sn == "CO_2") {
+            if ((sn == "CO_1" && id(block_co_1).state) ||
+                (sn == "CO_2" && id(block_co_2).state)) {
+              ESP_LOGI("przedpokoj", "%s zablokowany", sn.c_str());
+              return;
+            }
             if (led_state == "OFF") {
               id(turn_on_led_hall)->execute(0.15);
               id(led_state_hall).publish_state("ON_15");
@@ -322,6 +329,30 @@ binary_sensor:
   - platform: packet_transport
     transport_id: transport
     provider: boneio-32-l-07-73be28
+    id: remote_CO_1
+    remote_id: CO_1
+    type: data
+    on_press:
+      then:
+        - script.execute:
+            id: przedpokoj
+            sn: "CO_1"
+            pt: "OP"
+  - platform: packet_transport
+    transport_id: transport
+    provider: boneio-32-l-07-73be28
+    id: remote_CO_2
+    remote_id: CO_2
+    type: data
+    on_press:
+      then:
+        - script.execute:
+            id: przedpokoj
+            sn: "CO_2"
+            pt: "OP"
+  - platform: packet_transport
+    transport_id: transport
+    provider: boneio-32-l-07-73be28
     id: remote_TS3_D
     remote_id: TS3_D
     type: data
@@ -330,7 +361,7 @@ binary_sensor:
         - logger.log: "Remote CO"
         - script.execute:
             id: przedpokoj
-            sn: "CO"
+            sn: "CO_1"
             pt: "OP"
 
 light:
@@ -399,6 +430,16 @@ sensor:
           - switch.turn_off: buzzer
 
 switch:
+  - platform: template
+    name: "Blokada czujki CO_1"
+    id: block_co_1
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+  - platform: template
+    name: "Blokada czujki CO_2"
+    id: block_co_2
+    optimistic: true
+    restore_mode: ALWAYS_OFF
   - platform: gpio
     id: buzzer
     name: 'Buzzer'
